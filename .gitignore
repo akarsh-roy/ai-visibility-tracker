@@ -1,0 +1,19 @@
+# Secrets
+.env
+.env.*
+.clasp.json
+.clasprc.json
+credentials*.json
+
+# Run results and client data: never commit these
+results/
+exports/
+*.xlsx
+*.xls
+*.csv
+*.pdf
+!examples/*.csv
+
+# System
+.DS_Store
+node_modules/
