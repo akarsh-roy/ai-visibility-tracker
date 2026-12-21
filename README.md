@@ -56,7 +56,7 @@ This repo has the tool only. Test results stay in the Google Sheet, and `.gitign
 
 ## Keep your keys safe
 
-Keys are stored in the sheet's Script Properties, not in the code. Anyone who can edit the sheet can open the script and read them, so give other people view access only. Check the **Error** column before you share a sheet: a failed SerpApi request can include the request address, which contains your key.
+Keys are stored in the sheet's Script Properties, not in the code. Anyone who can edit the sheet can open the script and read them, so give other people view access only. The script hides keys in the error messages it writes. Versions before 21 December 2026 didn't, so if you use an older copy, replace the script and check the **Error** column before you share the sheet.
 
 ## Run the tests
 

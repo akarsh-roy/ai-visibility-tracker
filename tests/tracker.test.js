@@ -72,3 +72,37 @@ test('brand and query lists are read from AI replies', () => {
   assert.equal(gs.parseBrandList('no list'), null);
   assert.equal(gs.parseQueryList('[{"stage":"Purchase","query":"best x"},{"stage":"other","query":"y"}]').length, 1);
 });
+
+// A fake key, and a fetch that fails the way Google does: with the full address in the message.
+const KEY = 'fake+key/123';
+const failing = new Error('Address unavailable: https://serpapi.com/search.json?engine=google&api_key=' + encodeURIComponent(KEY) + '&gl=us');
+const askOnce = (fetchAll, fetch, engine) => {
+  gs.UrlFetchApp = { fetchAll, fetch };
+  gs.Utilities = { sleep() {} };
+  const def = engine || { build: () => ({ url: 'https://serpapi.com/' }), parse: () => { throw failing; } };
+  return gs.fetchAnswers([{ q: 'x', e: { def, key: KEY, model: '' } }], {})[0].err;
+};
+const reply = (code, body) => ({ getResponseCode: () => code, getContentText: () => JSON.stringify(body) });
+const hidden = err => {
+  assert.ok(err.includes('[key hidden]'), err);
+  assert.ok(!err.includes(KEY) && !err.includes(encodeURIComponent(KEY)) && !err.includes('123'), err);
+};
+
+test('a failed request never puts the key in the Error column', () => {
+  hidden(askOnce(() => { throw failing; }, () => { throw failing; }));
+});
+
+test('a failure while reading the answer hides the key too', () => {
+  hidden(askOnce(() => [reply(200, {})], null));
+});
+
+test('a key repeated in an API error is hidden, even past the cut-off', () => {
+  hidden(gs.safeError(new Error('Bad key ' + KEY), KEY));
+  const long = gs.safeError(new Error('x'.repeat(195) + KEY), KEY);
+  assert.ok(!long.includes('fake'), long);
+});
+
+test('ordinary errors stay readable', () => {
+  assert.equal(gs.safeError(new Error('HTTP 500'), KEY), 'HTTP 500');
+  assert.equal(gs.safeError(new Error('No queries found on the Queries tab.')), 'No queries found on the Queries tab.');
+});

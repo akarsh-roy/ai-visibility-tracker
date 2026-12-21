@@ -278,6 +278,12 @@ function isExcludedDomain(host) { return EXCLUDED_DOMAINS.some(d => hostMatches(
 
 function splitSemi(v) { return String(v || '').split(';').map(s => s.trim()).filter(Boolean); }
 function safeDiv(a, b) { return b ? a / b : 0; }
+/** Error text that is safe to show in a shared sheet: API keys are removed before it is shortened. */
+function safeError(e, key) {
+  let s = String((e && e.message) || e);
+  if (key) [key, encodeURIComponent(key)].forEach(k => { s = s.split(k).join('[key hidden]'); });
+  return s.replace(/((?:api_?)?key=)[^&\s"']+/gi, '$1[key hidden]').slice(0, 200);
+}
 function clip(s, n) { s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
 
 /* ---------- per-answer analysis (pure) ---------- */
@@ -623,7 +629,7 @@ function startRun() {
     notify('Run started on tab "' + name + '": ' + tasks.length + ' queries x engines' + (cfg.dryRun ? ' (DRY RUN, fake data)' : ''));
     continueRun();
   } catch (e) {
-    notify('Error: ' + e.message, true);
+    notify('Error: ' + safeError(e), true);
   }
 }
 
@@ -685,7 +691,7 @@ function fetchAnswers(chunk, cfg) {
     if (bad(resp)) {
       Utilities.sleep(2000);
       try { resp = UrlFetchApp.fetch(reqs[i].url, reqs[i]); }
-      catch (e) { return { t: t, res: null, err: String(e.message).slice(0, 200) }; }
+      catch (e) { return { t: t, res: null, err: safeError(e, t.e.key) }; }
     }
     try {
       let data = {};
@@ -693,7 +699,7 @@ function fetchAnswers(chunk, cfg) {
       if (resp.getResponseCode() >= 400 && !data.error) throw new Error('HTTP ' + resp.getResponseCode());
       return { t: t, res: t.e.def.parse(data, cfg, t.e.key), err: '' };
     } catch (e) {
-      return { t: t, res: null, err: String(e.message).slice(0, 200) };
+      return { t: t, res: null, err: safeError(e, t.e.key) };
     }
   });
 }
@@ -946,7 +952,7 @@ function generateQueries() {
     notify('Wrote ' + list.length + ' queries (awareness ' + n('awareness') + ', comparison ' + n('comparison')
       + ', purchase ' + n('purchase') + ')' + (serpKey ? ' using live Google suggestions.' : ' (no SerpApi key: AI only). Review and edit them.'));
   } catch (e) {
-    notify('Error: ' + e.message, true);
+    notify('Error: ' + safeError(e), true);
   }
 }
 

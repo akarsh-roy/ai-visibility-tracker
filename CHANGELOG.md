@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-21 21:26 IST
+
+- **Who:** Claude Code, at the owner's request
+- **What:** API keys are now hidden in every error message the script writes or shows
+- **Why:** a failed SerpApi request could put the key in the Error column of a shared sheet
+- **Evidence:** new tests make requests fail with a fake key and check that it never appears
+- **Status:** published here; sheets with an older copy of the script need the new one pasted in
+- **Undo:** revert this pull request
+
 ## 2026-12-21 21:24 IST
 
 - **Who:** Claude Code, at the owner's request
