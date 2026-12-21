@@ -4,6 +4,14 @@ See how often AI answers name your brand, which competitors they name instead, a
 
 **Engines:** Google AI Overview (through SerpApi), ChatGPT, Gemini, Perplexity and Claude.
 
+## See it in a real sheet
+
+**[Open the Google Sheet (view only)](https://docs.google.com/spreadsheets/d/1RNZT2_fAbqG2TXTY540sBiv4hWN02Er_5sUuY4pxgKo/edit?usp=sharing)**
+
+It shows a small test from 29 November 2026: 7 questions on Google AI Overview, using Profound as the example brand. Profound isn't a client of mine.
+
+The test used an earlier version (v2), which counted a competitor twice if it was listed twice. That's why Semrush shows 143%; the correct figure is 71%. The version in this repo (v3) counts each brand once per answer.
+
 ## What it does
 
 For each question, on each engine you turn on, the tracker:
@@ -37,7 +45,7 @@ The full walkthrough is in [docs/setup.md](docs/setup.md).
 | [`tests/`](tests/) | Checks for the script's logic |
 | [`CHANGELOG.md`](CHANGELOG.md) | What changed and when |
 
-This repo has the tool only. It contains no run results or client data, and `.gitignore` blocks common export files.
+This repo has the tool only. Test results stay in the Google Sheet, and `.gitignore` blocks common export files.
 
 ## Limits
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-21 21:24 IST
+
+- **Who:** Claude Code, at the owner's request
+- **What:** linked the Google Sheet from the README, and set the sheet to view-only for anyone with the link
+- **Why:** let people see the tracker in use
+- **Status:** published
+- **Undo:** revert this pull request, and set the sheet's sharing back to Restricted
+
 ## 2026-12-21 20:27 IST
 
 - **Who:** Claude Code, at the owner's request
