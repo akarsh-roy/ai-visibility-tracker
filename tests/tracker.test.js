@@ -106,3 +106,23 @@ test('ordinary errors stay readable', () => {
   assert.equal(gs.safeError(new Error('HTTP 500'), KEY), 'HTTP 500');
   assert.equal(gs.safeError(new Error('No queries found on the Queries tab.')), 'No queries found on the Queries tab.');
 });
+
+test('Perplexity answers are read from the Agent API format', () => {
+  const res = plain(gs.parsePerplexity({ output: [
+    { type: 'search_results', results: [
+      { id: 1, url: 'https://acme.com/a', title: 'Acme', snippet: 'About Acme' },
+      { id: 2, url: 'https://rival.com/b', title: 'Rival' }] },
+    { type: 'message', content: [{ type: 'output_text', text: 'Acme is popular [1]. Rival is newer [2].' }] }
+  ] }));
+  assert.equal(res.shown, true);
+  assert.deepEqual(res.sources.map(s => s.link), ['https://acme.com/a', 'https://rival.com/b']);
+  assert.equal(res.sources[0].usedFor, 'Acme is popular [1].');
+  assert.throws(() => gs.parsePerplexity({ error: { message: 'bad key' } }), /bad key/);
+});
+
+test('a sheet that still says sonar-pro uses the fast effort level', () => {
+  const engine = vm.runInContext("ENGINES.find(e => e.label === 'Perplexity')", gs);
+  const body = model => JSON.parse(engine.build('best tools', {}, 'key', model).payload);
+  assert.deepEqual(body('sonar-pro'), { effort: 'fast', input: 'best tools' });
+  assert.equal(body('low').effort, 'low');
+});
