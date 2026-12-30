@@ -72,11 +72,11 @@ const ENGINES = [
     parse: data => parseGemini(data)
   },
   {
-    label: 'Perplexity', key: 'PERPLEXITY_API_KEY', model: 'sonar-pro', repeatable: true,
+    label: 'Perplexity', key: 'PERPLEXITY_API_KEY', model: 'fast', repeatable: true, // an effort level, not a model name
     build: (q, cfg, key, model) => ({
-      url: 'https://api.perplexity.ai/chat/completions', method: 'post', contentType: 'application/json',
+      url: 'https://api.perplexity.ai/v1/agent', method: 'post', contentType: 'application/json',
       headers: { Authorization: 'Bearer ' + key }, muteHttpExceptions: true,
-      payload: JSON.stringify({ model: model, messages: [{ role: 'user', content: q }] })
+      payload: JSON.stringify({ effort: /^sonar/.test(model) ? 'fast' : model, input: q }) // older sheets still say sonar-pro
     }),
     parse: data => parsePerplexity(data)
   },
@@ -198,14 +198,18 @@ function parseGemini(data) {
 
 function parsePerplexity(data) {
   if (data.error) throw new Error(data.error.message || JSON.stringify(data.error));
-  const text = (((data.choices || [])[0] || {}).message || {}).content || '';
-  let sources = (data.search_results || []).map(r => ({ link: r.url || '', title: r.title || '', snippet: r.snippet || '' }));
-  if (!sources.length) sources = (data.citations || []).map(u => ({ link: u, title: '', snippet: '' }));
-  const sentences = text.split(/\n+/).reduce((a, l) => a.concat(l.split(/(?<=[.!?])\s+/)), []);
-  sources.forEach((s, i) => {
-    const tag = '[' + (i + 1) + ']';
-    s.usedFor = sentences.filter(x => x.indexOf(tag) >= 0).join(' ').trim();
+  const texts = [], found = [];
+  (data.output || []).forEach(item => {
+    if (item.type === 'message') {
+      (item.content || []).forEach(c => { if (c.type === 'output_text') texts.push(c.text || ''); });
+    } else if (item.type === 'search_results') {
+      (item.results || []).forEach(r => { if (r.url) found.push(r); });
+    }
   });
+  const text = texts.join('\n');
+  const sentences = text.split(/\n+/).reduce((a, l) => a.concat(l.split(/(?<=[.!?])\s+/)), []);
+  const sources = found.map(r => ({ link: r.url, title: r.title || '', snippet: r.snippet || '',
+    usedFor: sentences.filter(x => x.indexOf('[' + r.id + ']') >= 0).join(' ').trim() }));
   return { shown: !!text, text: text, sources: dedupeSources(sources) };
 }
 
